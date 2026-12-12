@@ -103,6 +103,26 @@ Shree Ganesh © 2026
 </p>
 
 </div>
+<p style="color:gold; font-weight:bold;">
+  Last Update Date
+</p>
 
+<p id="updateDate" style="color:white;">
+  तारीख लोड हो रही है...
+</p>
+
+<script>
+fetch("date.txt?time=" + Date.now(), {
+  cache: "no-store"
+})
+.then(response => response.text())
+.then(date => {
+  document.getElementById("updateDate").textContent =
+    date.trim() || "--";
+})
+.catch(() => {
+  document.getElementById("updateDate").textContent = "--";
+});
+</script>
 </body>
 </html>
