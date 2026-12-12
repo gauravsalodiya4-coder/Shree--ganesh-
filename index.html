@@ -1,1 +1,125 @@
 
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHREE GANESH</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  background: #111;
+  padding: 25px 10px;
+  border-bottom: 2px solid gold;
+}
+
+h1 {
+  color: gold;
+  letter-spacing: 3px;
+}
+
+.card {
+  margin: 25px 15px;
+  padding: 25px;
+  border: 1px solid gold;
+  border-radius: 12px;
+  background: #171717;
+}
+
+.number {
+  color: gold;
+  font-size: 48px;
+  font-weight: bold;
+}
+
+.update-date {
+  color: #ddd;
+  font-size: 15px;
+  margin-top: 12px;
+}
+
+h2 { color: gold; }
+
+footer {
+  color: #aaa;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SHREE GANESH</h1>
+  <p>WELCOME TO OUR WEBSITE</p>
+</header>
+
+<div class="card">
+  <h2>DAILY UPDATES</h2>
+  <p>आज की सूचना</p>
+
+  <div class="number" id="dailyNumber">--</div>
+
+  <div class="update-date">
+    Update Date: <span id="updateDate">--</span>
+  </div>
+
+  <p>यहाँ रोजाना नई सूचनाएँ अपडेट होंगी।</p>
+</div>
+
+<div class="card">
+  <h2>IMPORTANT NOTICE</h2>
+  <p>सभी नई सूचनाएँ यहाँ प्रकाशित होंगी।</p>
+</div>
+
+<footer>
+  © 2026 SHREE GANESH
+</footer>
+
+<script>
+fetch("number.txt?time=" + Date.now(), {
+  cache: "no-store"
+})
+.then(response => {
+  if (!response.ok) throw new Error();
+  return response.text();
+})
+.then(number => {
+  number = number.trim();
+
+  document.getElementById("dailyNumber").textContent =
+    /^\d{1,2}$/.test(number) ? number.padStart(2, "0") : "--";
+})
+.catch(() => {
+  document.getElementById("dailyNumber").textContent = "--";
+});
+
+fetch("date.txt?time=" + Date.now(), {
+  cache: "no-store"
+})
+.then(response => {
+  if (!response.ok) throw new Error();
+  return response.text();
+})
+.then(date => {
+  document.getElementById("updateDate").textContent =
+    date.trim() || "--";
+})
+.catch(() => {
+  document.getElementById("updateDate").textContent = "--";
+});
+</script>
+
+</body>
+</html>
