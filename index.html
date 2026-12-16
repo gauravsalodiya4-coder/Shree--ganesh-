@@ -133,68 +133,7 @@ footer {
   © 2026 SHREE GANESH
 </footer>
 
-<script>
-const SUPABASE_URL = "https://kbmcbhibgxjtwpadvunp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_xRCGtZkTSWgMZHRo0RHbJQ_4FGxk4G9";
-  
 
-function formatTwoDigit(val) {
-  const clean = String(val || "").trim();
-  return /^\d{1,2}$/.test(clean) ? clean.padStart(2, "0") : "--";
-}
-
-async function loadRecords() {
-  const dailyNumberEl = document.getElementById("dailyNumber");
-  const updateDateEl = document.getElementById("updateDate");
-  const historyBodyEl = document.getElementById("historyBody");
-
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/daily_records?select=record_date,number_value&order=record_date.desc&limit=30`,
-      {
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
-          "Cache-Control": "no-cache"
-        },
-        cache: "no-store"
-      }
-    );
-
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`HTTP ${res.status}: ${errText}`);
-    }
-    const rows = await res.json();
-
-    if (!Array.isArray(rows) || rows.length === 0) {
-      dailyNumberEl.textContent = "--";
-      updateDateEl.textContent = "--";
-      historyBodyEl.innerHTML = `<tr><td colspan="2">कोई रिकॉर्ड उपलब्ध नहीं है</td></tr>`;
-      return;
-    }
-
-    const latest = rows[0];
-    dailyNumberEl.textContent = formatTwoDigit(latest.number_value);
-    updateDateEl.textContent = latest.record_date || "--";
-
-    historyBodyEl.innerHTML = rows
-      .map(r => `
-        <tr>
-          <td>${r.record_date || "--"}</td>
-          <td><strong>${formatTwoDigit(r.number_value)}</strong></td>
-        </tr>
-      `)
-      .join("");
-  } catch (err) {
-    dailyNumberEl.textContent = "--";
-    updateDateEl.textContent = "--";
-    historyBodyEl.innerHTML = `<tr><td colspan="2">${err.message || "डेटा लोड करने में समस्या आई"}</td></tr>`;
-  }
-  }
-
-  
-</script>
 </body>
 </html>
 
