@@ -161,7 +161,10 @@ async function loadRecords() {
       }
     );
 
-    if (!res.ok) throw new Error("Network response was not ok");
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText}`);
+    }
     const rows = await res.json();
 
     if (!Array.isArray(rows) || rows.length === 0) {
@@ -186,11 +189,11 @@ async function loadRecords() {
   } catch (err) {
     dailyNumberEl.textContent = "--";
     updateDateEl.textContent = "--";
-    historyBodyEl.innerHTML = `<tr><td colspan="2">डेटा लोड करने में समस्या आई</td></tr>`;
+    historyBodyEl.innerHTML = `<tr><td colspan="2">${err.message || "डेटा लोड करने में समस्या आई"}</td></tr>`;
   }
-}
+  }
 
-loadRecords();
+  
 </script>
 </body>
 </html>
