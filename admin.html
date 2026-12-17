@@ -1,1 +1,357 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shree Ganesh Admin Panel</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #111;
+  color: #f5c542;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.box {
+  width: 100%;
+  max-width: 450px;
+  padding: 30px 22px;
+  background: #1b1b1b;
+  border: 1px solid #f5c542;
+  border-radius: 20px;
+  box-shadow: 0 0 20px #f5c54222;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 0 0 6px;
+}
+
+h2 {
+  font-size: 22px;
+  margin: 0 0 14px;
+}
+
+p {
+  color: #fff;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+
+.field {
+  margin-top: 16px;
+  text-align: left;
+}
+
+label {
+  display: block;
+  color: #f5c542;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid #555;
+  background: #111;
+  color: #fff;
+  font-size: 17px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #f5c542;
+}
+
+.button {
+  width: 100%;
+  display: block;
+  background: #f5c542;
+  color: #111;
+  border: none;
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status {
+  margin-top: 14px;
+  min-height: 22px;
+  font-size: 14px;
+  color: #f5c542;
+  word-break: break-word;
+}
+
+.hidden {
+  display: none;
+}
+
+.recent-box {
+  margin-top: 24px;
+  text-align: left;
+  border-top: 1px solid #333;
+  padding-top: 16px;
+}
+
+.recent-title {
+  color: #f5c542;
+  font-weight: bold;
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #fff;
+  font-size: 14px;
+}
+
+th, td {
+  border: 1px solid #333;
+  padding: 8px;
+  text-align: center;
+}
+
+th {
+  color: #f5c542;
+  background: #141414;
+}
+
+.note {
+  color: #ccc;
+  font-size: 13px;
+  margin-top: 18px;
+}
+
+.footer {
+  color: #999;
+  font-size: 12px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h1>Shree Ganesh</h1>
+  <h2>Admin Panel</h2>
+
+  <div id="pinSection">
+    <p>एडमिन पैनल खोलने के लिए अपना पिन डालें।</p>
+    <div class="field">
+      <label for="pinInput">Admin PIN</label>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="पिन दर्ज करें">
+    </div>
+    <button type="button" class="button" id="unlockBtn">Unlock Panel</button>
+    <div id="pinMsg" class="status"></div>
+  </div>
+
+  <div id="adminSection" class="hidden">
+    <p>यहाँ से अपनी वेबसाइट का आज का नंबर अपडेट करें।</p>
+
+    <div class="field">
+      <label for="recordDate">तारीख (Date)</label>
+      <input type="date" id="recordDate">
+    </div>
+
+    <div class="field">
+      <label for="numberValue">2-अंकों का नंबर (00 - 99)</label>
+      <input type="text" id="numberValue" inputmode="numeric" maxlength="2" placeholder="जैसे: 45">
+    </div>
+
+    <button type="button" class="button" id="saveBtn">Save / Update Record</button>
+    <div id="saveMsg" class="status"></div>
+
+    <div class="recent-box">
+      <div class="recent-title">हाल के रिकॉर्ड (Recent Records)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>तारीख</th>
+            <th>नंबर</th>
+          </tr>
+        </thead>
+        <tbody id="recentBody">
+          <tr><td colspan="2">लोड हो रहा है...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note">
+      सेव होने के बाद मुख्य वेबसाइट पर नया नंबर और पिछला रिकॉर्ड तुरंत अपडेट हो जाएगा।
+      <br>
+      अपडेट समय: सुबह 06:00 बजे
+    </p>
+  </div>
+
+  <p class="footer">
+    Authorized Admin Access Only
+    <br>
+    Shree Ganesh © 2026
+  </p>
+</div>
+
+<script>
+const ADMIN_PIN = "1234";
+
+const SUPABASE_URL = "https://kbmcbhibgxjtwpadvunp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xRCGtZkTSWgMZHRo0RHbJQ_4FGxk4G9";
+
+const pinSection = document.getElementById("pinSection");
+const adminSection = document.getElementById("adminSection");
+const pinInput = document.getElementById("pinInput");
+const unlockBtn = document.getElementById("unlockBtn");
+const pinMsg = document.getElementById("pinMsg");
+
+const recordDateInput = document.getElementById("recordDate");
+const numberValueInput = document.getElementById("numberValue");
+const saveBtn = document.getElementById("saveBtn");
+const saveMsg = document.getElementById("saveMsg");
+const recentBody = document.getElementById("recentBody");
+
+function setTodayDefault() {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  recordDateInput.value = `${yyyy}-${mm}-${dd}`;
+}
+
+function formatTwoDigit(val) {
+  const clean = String(val ?? "").replace(/\D/g, "");
+  if (!clean) return null;
+  return clean.padStart(2, "0").slice(-2);
+}
+
+function unlockPanel() {
+  if (pinInput.value.trim() === ADMIN_PIN) {
+    pinMsg.textContent = "";
+    pinSection.classList.add("hidden");
+    adminSection.classList.remove("hidden");
+    setTodayDefault();
+    loadRecentRecords();
+  } else {
+    pinMsg.textContent = "गलत पिन! कृपया सही पिन डालें।";
+  }
+}
+
+async function loadRecentRecords() {
+  recentBody.innerHTML = `<tr><td colspan="2">लोड हो रहा है...</td></tr>`;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/daily_records?select=record_date,number_value&order=record_date.desc&limit=7`,
+      {
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`
+        },
+        cache: "no-store"
+      }
+    );
+
+    const rawText = await res.text();
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText}`);
+
+    const rows = JSON.parse(rawText);
+    if (!Array.isArray(rows) || rows.length === 0) {
+      recentBody.innerHTML = `<tr><td colspan="2">कोई रिकॉर्ड नहीं मिला</td></tr>`;
+      return;
+    }
+
+    recentBody.innerHTML = rows
+      .map(r => `
+        <tr>
+          <td>${r.record_date || "--"}</td>
+          <td><strong>${formatTwoDigit(r.number_value) ?? "--"}</strong></td>
+        </tr>
+      `)
+      .join("");
+  } catch (err) {
+    recentBody.innerHTML = `<tr><td colspan="2">Error: ${err.message}</td></tr>`;
+  }
+}
+
+async function saveRecord() {
+  const dateVal = recordDateInput.value;
+  const formattedNum = formatTwoDigit(numberValueInput.value);
+
+  if (!dateVal) {
+    saveMsg.textContent = "कृपया सही तारीख चुनें।";
+    return;
+  }
+
+  if (!formattedNum) {
+    saveMsg.textContent = "कृपया 00 से 99 के बीच 2-अंकों का नंबर डालें।";
+    return;
+  }
+
+  saveBtn.disabled = true;
+  saveMsg.textContent = "सेव किया जा रहा है...";
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/daily_records?on_conflict=record_date`,
+      {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        },
+        body: JSON.stringify([
+          {
+            record_date: dateVal,
+            number_value: formattedNum
+          }
+        ])
+      }
+    );
+
+    const rawText = await res.text();
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText}`);
+
+    numberValueInput.value = formattedNum;
+    saveMsg.textContent = `सफलतापूर्वक सेव हो गया! (${dateVal} → ${formattedNum})`;
+    await loadRecentRecords();
+  } catch (err) {
+    saveMsg.textContent = `Error: ${err.message}`;
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+unlockBtn.addEventListener("click", unlockPanel);
+pinInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") unlockPanel();
+});
+saveBtn.addEventListener("click", saveRecord);
+</script>
+
+</body>
+</html>
 
